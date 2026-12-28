@@ -98,11 +98,18 @@ jobs:
           ANDROID_BUILD_TOOLS_VERSION: "34.0.0"
           P4A_BUILD_TOOLS_VERSION: "34.0.0"
         run: |
-          export PATH="$HOME/.local/bin:$PATH"
-          BUILD_TYPE="${{ github.event.inputs.build_type || 'debug' }}"
-          yes | $HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;34.0.0"
-          # 显式指定 build-tools 版本（buildozer 会传给 p4a）
-          echo "y" | buildozer -v android $BUILD_TYPE --build-tools-version=34.0.0
+             export PATH="$HOME/.local/bin:$PATH"
+             BUILD_TYPE="${{ github.event.inputs.build_type || 'debug' }}"
+             # 先让 buildozer 初始化 SDK（会下载 cmdline-tools 和 sdkmanager）
+             echo "y" | buildozer -v android $BUILD_TYPE --build-tools-version=34.0.0 || true
+             # 找到 sdkmanager 并预装稳定版 build-tools
+             SDKMANAGER=$(find $HOME/.buildozer -name sdkmanager 2>/dev/null | head -n 1)
+             if [ -n "$SDKMANAGER" ]; then
+             echo "Found sdkmanager at: $SDKMANAGER"
+             yes | "$SDKMANAGER" --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;34.0.0"
+             fi
+             # 再次执行编译，这次 build-tools 已经就位
+             echo "y" | buildozer -v android $BUILD_TYPE --build-tools-version=34.0.0
 
       - name: Verify APK
         run: |
