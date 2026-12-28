@@ -106,8 +106,8 @@ jobs:
              SDKMANAGER=$(find $HOME/.buildozer -name sdkmanager 2>/dev/null | head -n 1)
              if [ -n "$SDKMANAGER" ]; then
              echo "Found sdkmanager at: $SDKMANAGER"
-             yes | "$SDKMANAGER" --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;34.0.0"
-             fi
+             yes | "$SDKMANAGER" --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;34.0.0" "platforms;android-33"
+             fi 
              # 再次执行编译，这次 build-tools 已经就位
              echo "y" | buildozer -v android $BUILD_TYPE --build-tools-version=34.0.0
 
